@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>Danfo runner · Build, Play, Sync</title>
+<link rel="stylesheet" href="../brand.css">
+<style>
+  canvas { width: 100%; display: block; background: #fff; touch-action: manipulation; }
+  #start { width: 100%; margin-top: 12px; }
+</style></head>
+<body>
+<div class="tag">Round 2 · Danfo runner</div>
+<h2>Tap to jump the potholes and okadas.</h2>
+<div id="app"></div>
+<script src="../config.js"></script><script src="../api.js"></script><script src="kit.js"></script>
+<script>
+const app = document.getElementById('app');
+const W = 600, H = 300, GROUND = 250;
+function idle() { app.innerHTML = `<p>Speed rises every 10 seconds. Score = distance travelled.</p><button class="btn--orange" id="start">Start</button>`; document.getElementById('start').onclick = start; }
+function start() {
+  Kit.ensureName();
+  app.innerHTML = `<div class="hud"><span id="sc">0 m</span><span id="sp">Speed 1</span></div><canvas id="cv" width="${W}" height="${H}"></canvas>`;
+  const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+  const bus = { x: 60, y: GROUND - 44, w: 84, h: 44, vy: 0 };
+  let obs = [], dist = 0, speed = 5, t0 = performance.now(), nextObs = 60, alive = true, frame = 0;
+  const jump = e => { if (e) e.preventDefault(); if (bus.y >= GROUND - bus.h - .5) bus.vy = -12.5; };
+  cv.addEventListener('pointerdown', jump);
+  const key = e => { if (e.code === 'Space' || e.code === 'ArrowUp') jump(e); };
+  addEventListener('keydown', key);
+  function drawBus() {
+    ctx.fillStyle = '#f9ab00'; ctx.fillRect(bus.x, bus.y, bus.w, bus.h - 10);
+    ctx.fillStyle = '#171717'; ctx.fillRect(bus.x, bus.y + 18, bus.w, 4);
+    ctx.fillStyle = '#cfe8ff'; for (let i = 0; i < 4; i++) ctx.fillRect(bus.x + 6 + i * 19, bus.y + 4, 14, 11);
+    ctx.fillStyle = '#171717'; [bus.x + 16, bus.x + bus.w - 16].forEach(x => { ctx.beginPath(); ctx.arc(x, bus.y + bus.h - 8, 8, 0, 7); ctx.fill(); });
+  }
+  function loop(now) {
+    if (!alive) return;
+    frame++;
+    speed = 5 + Math.floor((now - t0) / 10000) * 1.2;
+    bus.vy += .7; bus.y = Math.min(bus.y + bus.vy, GROUND - bus.h); if (bus.y === GROUND - bus.h) bus.vy = 0;
+    if (--nextObs <= 0) {
+      const okada = Math.random() < .4;
+      obs.push(okada ? { x: W, y: GROUND - 34, w: 40, h: 34, k: 'okada' } : { x: W, y: GROUND - 6, w: 46, h: 10, k: 'hole' });
+      nextObs = 45 + Math.random() * 60 - speed * 2;
+    }
+    obs.forEach(o => o.x -= speed); obs = obs.filter(o => o.x + o.w > 0);
+    dist += speed / 10;
+    // draw
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = '#fff5d4'; ctx.fillRect(0, 0, W, GROUND);
+    ctx.fillStyle = '#6b665c'; ctx.fillRect(0, GROUND, W, H - GROUND);
+    ctx.fillStyle = '#fff'; for (let x = -(dist * 10 % 60); x < W; x += 60) ctx.fillRect(x, GROUND + 22, 30, 4);
+    obs.forEach(o => {
+      if (o.k === 'hole') { ctx.fillStyle = '#171717'; ctx.beginPath(); ctx.ellipse(o.x + o.w / 2, GROUND + 2, o.w / 2, 7, 0, 0, 7); ctx.fill(); }
+      else { ctx.fillStyle = '#ef4e22'; ctx.fillRect(o.x + 6, o.y + 8, 28, 12); ctx.fillStyle = '#171717'; ctx.beginPath(); ctx.arc(o.x + 8, o.y + 26, 7, 0, 7); ctx.arc(o.x + 32, o.y + 26, 7, 0, 7); ctx.fill(); ctx.fillRect(o.x + 16, o.y, 8, 10); }
+    });
+    drawBus();
+    const hit = obs.some(o => bus.x + 8 < o.x + o.w - 6 && bus.x + bus.w - 8 > o.x + 6 && bus.y + bus.h - 2 > o.y);
+    document.getElementById('sc').textContent = Math.floor(dist) + ' m';
+    document.getElementById('sp').textContent = 'Speed ' + (1 + Math.floor((now - t0) / 10000));
+    if (hit) { alive = false; removeEventListener('keydown', key); if (navigator.vibrate) navigator.vibrate(80); return setTimeout(() => Kit.over(app, 'runner', Math.floor(dist), idle), 400); }
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+}
+idle();
+</script></body></html>

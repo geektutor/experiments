@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stage · Build, Play, Sync · DevFest Lagos</title>
+<link rel="stylesheet" href="brand.css">
+<style>
+  html { font-size: 1.05vw; }
+  body { height: 100vh; overflow: hidden; display: flex; flex-direction: column; }
+  .top { display: flex; align-items: center; gap: 2rem; padding: 1rem 3rem; background: var(--ink); color: #fff; font-size: 1.15rem; }
+  .top .brand b { color: var(--amber); }
+  .top .grow { flex: 1; }
+  .dots { display: flex; gap: .4rem; }
+  .dots i { width: 1.6rem; height: .45rem; background: #444; }
+  .dots i.on { background: var(--amber); }
+  .dots i.done { background: #888; }
+  .joined b { color: var(--amber); font-size: 1.5rem; }
+  .stage { flex: 1; padding: 2.4rem 3rem 2rem; display: flex; flex-direction: column; min-height: 0; position: relative; }
+  .eyebrow { font: 600 1.05rem var(--font-sans); letter-spacing: .14em; text-transform: uppercase; color: var(--orange); }
+  h1 { font-size: 5.2rem; line-height: 1.02; margin: .6rem 0 1rem; }
+  h2 { font-size: 3.4rem; line-height: 1.05; margin: .4rem 0 1.4rem; }
+  .lead { font-size: 1.7rem; line-height: 1.4; max-width: 60rem; }
+  .muted { color: var(--muted); }
+  .row { display: flex; gap: 2.5rem; flex: 1; min-height: 0; }
+  .col { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .panel { background: #fff; padding: 1.6rem; }
+  .panel h3 { font-size: 1.8rem; margin-bottom: 1rem; }
+  .corner-qr { position: absolute; right: 3rem; bottom: 2rem; background: #fff; padding: .6rem; text-align: center; font-size: .85rem; }
+  .corner-qr img { width: 8rem; display: block; }
+  /* leaderboard */
+  .lb { list-style: none; margin: 0; padding: 0; font-size: 1.6rem; }
+  .lb li { display: flex; align-items: center; gap: 1rem; padding: .55rem 0; border-bottom: 1px solid var(--line); }
+  .lb .n { width: 2.2rem; font-family: var(--font-display); color: var(--orange); }
+  .lb .nm { flex: 1; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .lb .sc { font-family: var(--font-mono); font-weight: 600; }
+  .team-bar { display: flex; height: 3.2rem; margin: 1rem 0; font: 600 1.3rem var(--font-sans); color: #fff; }
+  .team-bar div { display: flex; align-items: center; padding: 0 1rem; transition: flex-grow .6s; min-width: 9rem; white-space: nowrap; }
+  .team-bar .Mainland { background: var(--orange); }
+  .team-bar .Island { background: var(--navy); justify-content: flex-end; }
+  /* lobby */
+  .lobby { display: grid; grid-template-columns: 1.3fr 1fr; gap: 3rem; flex: 1; align-items: center; }
+  .qr-big { background: #fff; padding: 1.4rem; text-align: center; }
+  .qr-big img { width: 100%; max-width: 26rem; }
+  .qr-big .url { font: 600 1.5rem var(--font-mono); margin-top: .6rem; }
+  .ticker { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1.4rem; min-height: 3rem; }
+  .ticker span { font-size: 1.2rem; padding: .3rem .8rem; color: #fff; animation: pop .4s; }
+  @keyframes pop { from { transform: scale(.6); opacity: 0; } }
+  .huge { font: 400 9rem/1 var(--font-display); color: var(--orange); }
+  /* sheet */
+  .sheet { background: #fff; font: 1.35rem var(--font-sans); border: 1px solid #c7c7c7; flex: 1; overflow: hidden; }
+  .sheet table { border-collapse: collapse; width: 100%; }
+  .sheet th, .sheet td { border: 1px solid #e2e2e2; padding: .45rem .8rem; text-align: left; white-space: nowrap; }
+  .sheet th { background: #f8f9fa; color: #5f6368; font-weight: 500; text-align: center; }
+  .sheet td.rn { background: #f8f9fa; color: #5f6368; text-align: center; width: 4rem; }
+  .sheet tr.hdr td { font-weight: 600; background: #f1f3f4; }
+  .sheet tr.new td { animation: flash 2.4s; }
+  @keyframes flash { 0% { background: #b7e1cd; } 100% { background: transparent; } }
+  .sheet-tabs { display: flex; gap: 0; background: #f1f3f4; font-size: 1.1rem; }
+  .sheet-tabs span { padding: .5rem 1.2rem; color: #5f6368; }
+  .sheet-tabs span.on { background: #fff; color: #188038; font-weight: 600; box-shadow: inset 0 -3px 0 #188038; }
+  /* architecture */
+  .arch { position: relative; height: 15rem; margin: 1rem 0 1.5rem; }
+  .node { position: absolute; top: 3.5rem; width: 13rem; height: 8rem; background: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 1.4rem; font-weight: 600; text-align: center; z-index: 2; }
+  .node small { font-weight: 400; font-size: 1rem; color: var(--muted); }
+  .node.a { left: 0; } .node.b { left: calc(50% - 6.5rem); background: var(--amber); } .node.c { right: 0; }
+  .wire { position: absolute; top: 7.5rem; left: 13rem; right: 13rem; height: 3px; background: var(--ink); }
+  .pkt { position: absolute; top: calc(7.5rem - .55rem); width: 1.2rem; height: 1.2rem; border-radius: 50%; background: var(--orange); z-index: 1; animation: fly 1.6s linear forwards; }
+  @keyframes fly { 0% { left: 13rem; } 50% { left: calc(100% - 14rem); opacity: 1; } 100% { left: 13rem; opacity: .2; } }
+  .ping-count { font: 400 4rem var(--font-display); color: var(--orange); }
+  .eco { display: grid; grid-template-columns: repeat(3, 1fr); gap: .8rem; }
+  .eco div { background: #fff; padding: .9rem 1rem; font-size: 1.1rem; line-height: 1.3; }
+  .eco b { display: block; font-size: 1.3rem; margin-bottom: .2rem; }
+  .what { font-size: 1.5rem; line-height: 1.7; margin: 0 0 1.4rem; padding-left: 1.4rem; }
+  /* code */
+  pre.code { background: var(--ink); color: #d9d2b8; font-size: 1.22rem; line-height: 1.6; padding: 1.2rem 0; margin: 0; overflow: hidden; flex: 1; }
+  pre.code div { padding: 0 1.6rem; white-space: pre; transition: background .2s; }
+  pre.code div.hl { background: rgba(249,171,0,.22); color: #fff; box-shadow: inset .35rem 0 0 var(--amber); }
+  pre.code .ln { display: inline-block; width: 2.4rem; color: #6b665c; }
+  .note { background: var(--amber); padding: 1.6rem; font-size: 1.9rem; line-height: 1.35; font-weight: 500; }
+  /* bars */
+  .bars { display: flex; flex-direction: column; gap: .8rem; }
+  .bar { display: flex; align-items: center; gap: 1rem; font-size: 1.5rem; }
+  .bar .lbl { width: 22rem; }
+  .bar .track { flex: 1; height: 2.2rem; background: var(--cream-2); position: relative; }
+  .bar .fill { height: 100%; background: var(--ink); transition: width .5s; }
+  .bar.right .fill { background: var(--g-green); }
+  .bar .cnt { width: 4rem; text-align: right; font-family: var(--font-mono); }
+  .checklist { list-style: none; padding: 0; margin: 0; font-size: 1.7rem; }
+  .checklist li { padding: .7rem 0; border-bottom: 1px solid var(--line); }
+  .checklist li::before { content: '✓'; color: var(--g-green); font-weight: 700; margin-right: 1rem; }
+  /* controls */
+  .ctl { display: grid; grid-template-columns: repeat(3, 1fr); gap: .8rem; }
+  .ctl button { font-size: 1.3rem; padding: 1.1rem; background: #fff; color: var(--ink); box-shadow: inset 0 0 0 2px var(--ink); }
+  .ctl button.on { background: var(--orange); color: #fff; box-shadow: none; }
+  .ctl .lab { grid-column: 1 / -1; font: 600 1rem var(--font-sans); letter-spacing: .12em; text-transform: uppercase; margin-top: .6rem; }
+  /* step 7 */
+  .prompt { background: #fff; font: .95rem/1.45 var(--font-mono); white-space: pre-wrap; padding: 1rem; max-height: 17rem; overflow: auto; }
+  .gbtns { display: grid; grid-template-columns: repeat(4, 1fr); gap: .6rem; }
+  .gbtns button { font-size: 1.1rem; padding: .9rem .4rem; background: #fff; color: var(--ink); box-shadow: inset 0 0 0 2px var(--ink); }
+  .gbtns button.on { background: var(--amber); box-shadow: none; }
+  textarea { width: 100%; height: 3.6rem; font: 1rem var(--font-mono); border: 2px solid var(--ink); padding: .6rem; }
+  .btns { display: flex; gap: .8rem; flex-wrap: wrap; }
+  .btns button, .btns a { font-size: 1.15rem; padding: .9rem 1.2rem; }
+  .assign { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem; }
+  .assign div { background: var(--ink); color: #fff; padding: 1rem 1.4rem; font-size: 1.25rem; line-height: 1.4; }
+  .assign b { color: var(--amber); display: block; font-size: 1rem; letter-spacing: .12em; text-transform: uppercase; margin-bottom: .3rem; }
+  /* finale */
+  .podium { display: grid; grid-template-columns: 1fr 1.2fr 1fr; gap: 1.2rem; align-items: end; margin-bottom: 1.4rem; }
+  .podium div { color: #fff; text-align: center; padding: 1.6rem 1rem; }
+  .podium .p1 { background: var(--amber); color: var(--ink); min-height: 17rem; }
+  .podium .p2 { background: var(--orange); min-height: 13rem; }
+  .podium .p3 { background: var(--navy); min-height: 10rem; }
+  .podium .pos { font: 400 4rem/1 var(--font-display); }
+  .podium .nm { font-size: 2rem; font-weight: 700; margin: .5rem 0 .2rem; word-break: break-word; }
+  .podium .t { font-size: 1.1rem; opacity: .85; }
+  /* bottom controls */
+  .bar-ctl { position: fixed; left: 0; right: 0; bottom: 0; display: flex; gap: .6rem; align-items: center; padding: .5rem 1rem; background: rgba(23,23,23,.92); color: #fff; font-size: .9rem; transform: translateY(100%); transition: transform .2s; z-index: 50; }
+  .bar-ctl.on { transform: none; }
+  .bar-ctl button { font-size: .9rem; padding: .5rem .8rem; }
+  .bar-ctl .err { color: #ff8a80; }
+  .flag { position: fixed; top: 4.2rem; right: 1rem; background: var(--red); color: #fff; padding: .4rem .8rem; font-size: .9rem; display: none; z-index: 60; }
+</style>
+</head>
+<body>
+<div class="top">
+  <div class="brand">DevFest <b>Lagos</b></div>
+  <div class="grow">Build, Play, Sync · Browser games with Gemini &amp; Apps Script</div>
+  <div class="dots" id="dots"></div>
+  <div class="joined"><b id="joined">0</b> joined</div>
+</div>
+<div class="stage" id="stage"></div>
+<div class="flag" id="flag"></div>
+<div class="bar-ctl" id="ctl">
+  <button id="prev">◀ Prev</button><button id="next">Next ▶</button>
+  <span id="where"></span>
+  <span style="flex:1"></span>
+  <span>← → steps · ↑ ↓ code line · R reveal quiz · F fullscreen</span>
+  <button id="reset" class="btn--orange">Reset session</button>
+</div>
+
+<script src="config.js"></script>
+<script src="api.js"></script>
+<script src="content.js"></script>
+<script>
+const C = BPS_CONTENT, CFG = BPS.CFG, $ = s => document.querySelector(s), stage = $('#stage');
+const q = new URLSearchParams(location.search);
+if (q.get('key')) sessionStorage.setItem('bps_key', q.get('key'));
+const KEY = sessionStorage.getItem('bps_key') || '';
+if (BPS.MOCK) document.body.insertAdjacentHTML('beforeend', '<div class="mock-flag" style="top:auto;bottom:8px;left:8px;right:auto">REHEARSAL MODE</div>');
+const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const QR = 'assets/join-qr.svg';
+const joinHost = CFG.JOIN_URL.replace(/^https?:\/\//, '').replace(/\/$/, '');
+const TOTAL = 10;
+let S = JSON.parse(JSON.stringify(BPS.DEFAULT_STATE));
+let counts = { quiz: {}, vote: {}, pings: 0, players: 0, recent: [] }, lastPings = null, seenRows = new Set();
+let chosenGame = null, timers = [];
+
+// ---------- presenter writes ----------
+async function admin(body) {
+  try {
+    const r = await BPS.retry(() => BPS.post({ action: 'admin', key: KEY, ...body }), 3);
+    if (!r.ok) throw new Error(r.error);
+    flag('');
+    return r;
+  } catch (e) { flag('Not synced to phones: ' + e.message + (KEY || BPS.MOCK ? '' : ' (open stage.html?key=YOUR_KEY)')); }
+}
+function flag(m) { const f = $('#flag'); f.textContent = m; f.style.display = m ? 'block' : 'none'; }
+function setState(patch) { Object.assign(S, patch); admin({ op: 'state', ...patch }); }
+function go(step) {
+  step = Math.max(0, Math.min(TOTAL - 1, step));
+  const line = step === 4 || step === 6 ? firstLine(step === 4 ? C.backend : C.configCode) : 0;
+  setState({ step, line });
+  render();
+}
+const firstLine = lines => Math.max(0, lines.findIndex(l => l.note));
+function moveLine(d) {
+  const lines = S.step === 4 ? C.backend : S.step === 6 ? C.configCode : null; if (!lines) return;
+  let i = S.line;
+  do { i += d; } while (i >= 0 && i < lines.length && !lines[i].note);
+  if (i < 0 || i >= lines.length) return;
+  setState({ line: i }); drawCode();
+}
+
+// ---------- shared bits ----------
+const cornerQR = () => `<div class="corner-qr"><img src="${QR}" alt="Join QR"><div>${esc(joinHost)}</div></div>`;
+const lbHtml = (rows, n = 10) => rows && rows.length
+  ? `<ol class="lb">${rows.slice(0, n).map((r, i) => `<li><span class="n">${i + 1}</span><span class="pill pill--${esc(r.team)}">${esc(r.team)}</span><span class="nm">${esc(r.name)}</span><span class="sc">${r.score}</span></li>`).join('')}</ol>`
+  : `<p class="lead muted">Waiting for the first score…</p>`;
+const teamBar = t => { const m = t.Mainland || 0, i = t.Island || 0, sum = m + i || 1;
+  return `<div class="team-bar"><div class="Mainland" style="flex-grow:${Math.max(m / sum, .15)}">Mainland ${m}</div><div class="Island" style="flex-grow:${Math.max(i / sum, .15)}">${i} Island</div></div>`; };
+const codeHtml = (lines, hl) => `<pre class="code" id="code">${lines.map((l, i) => `<div class="${i === hl ? 'hl' : ''}"><span class="ln">${i + 1}</span>${esc(l.code)}</div>`).join('')}</pre>`;
+function every(ms, fn) { fn(); timers.push(setInterval(fn, ms)); }
+async function loadBoard(game, cb) { try { cb(await BPS.get('board', { game })); } catch (e) {} }
+async function loadCounts() {
+  try { counts = await BPS.get('counts'); $('#joined').textContent = counts.players; } catch (e) {}
+}
+
+// ---------- steps ----------
+const STEPS = [
+  // 0 Lobby
+  () => {
+    stage.innerHTML = `
+      <div class="lobby">
+        <div>
+          <div class="eyebrow">DevFest Lagos 2026 · Session</div>
+          <h1>Build, Play, Sync</h1>
+          <p class="lead">Creating browser games powered by <b>Gemini</b> and <b>Apps Script</b>.</p>
+          <p class="lead muted">Grab your phone and scan. Pick a name and a side: <span class="pill pill--Mainland">Mainland</span> or <span class="pill pill--Island">Island</span>.</p>
+          <div class="huge" id="cnt">0</div><div class="lead">people in the game</div>
+          <div class="ticker" id="ticker"></div>
+        </div>
+        <div class="qr-big"><img src="${QR}" alt="Scan to join"><div class="url">${esc(joinHost)}</div></div>
+      </div>`;
+    every(3000, async () => {
+      await loadCounts();
+      if (!$('#cnt')) return;
+      $('#cnt').textContent = counts.players;
+      $('#ticker').innerHTML = (counts.recent || []).map(p => `<span class="pill--${esc(p.team)}">${esc(p.name)}</span>`).join('');
+    });
+  },
+  // 1 Round 1
+  () => {
+    stage.innerHTML = `
+      <div class="eyebrow">Round 1 · Stroop Challenge</div>
+      <h2>Today we're building a game. First, you play it.</h2>
+      <div class="row">
+        <div class="col"><div class="panel"><h3>How to play</h3>
+          <p class="lead">Read the rule. Tap the one card that matches its <b>background</b>, its <b>text colour</b> or its <b>word</b>. Five seconds a round, and it speeds up.</p>
+          <p class="lead muted">Mistakes end your run. Your best score counts for your team.</p></div>
+          <div id="teams"></div></div>
+        <div class="col panel"><h3>Live leaderboard</h3><div id="lb"></div></div>
+      </div>${cornerQR()}`;
+    every(3000, () => loadBoard('stroop', b => { $('#lb').innerHTML = lbHtml(b.top); $('#teams').innerHTML = teamBar(b.teams); }));
+    every(5000, loadCounts);
+  },
+  // 2 Reveal
+  () => {
+    stage.innerHTML = `
+      <div class="eyebrow">The reveal</div>
+      <h2>Where did your score go? Into a Google Sheet.</h2>
+      <div class="sheet" id="sheet"></div>
+      <div class="sheet-tabs"><span class="on">Scores</span><span>Players</span><span>Votes</span><span>Config</span></div>
+      <div class="btns" style="margin-top:1rem">${CFG.SHEET_URL ? `<a class="btn" href="${CFG.SHEET_URL}" target="_blank">Open the real Sheet ↗</a>` : ''}<span class="lead muted" id="total"></span></div>`;
+    every(2500, async () => {
+      let r; try { r = await BPS.get('rows'); } catch (e) { return; }
+      if (!$('#sheet')) return;
+      const body = r.rows.map(x => { const isNew = !seenRows.has(x.row); seenRows.add(x.row);
+        return `<tr class="${isNew ? 'new' : ''}"><td class="rn">${x.row}</td><td>${esc(new Date(x.t).toLocaleTimeString())}</td><td>${esc(x.name)}</td><td>${x.score}</td><td>${esc(x.team)}</td><td>${esc(x.game)}</td></tr>`; }).join('');
+      $('#sheet').innerHTML = `<table><tr><th></th><th>A</th><th>B</th><th>C</th><th>D</th><th>E</th></tr>
+        <tr class="hdr"><td class="rn">1</td><td>Timestamp</td><td>Name</td><td>Score</td><td>Team</td><td>Game</td></tr>${body}</table>`;
+      $('#total').textContent = `${r.total} rows and counting. No database server anywhere.`;
+    });
+  },
+  // 3 Apps Script + ecosystem
+  () => {
+    stage.innerHTML = `
+      <div class="eyebrow">How it works</div>
+      <h2>Meet Apps Script: one ecosystem, endless opportunities.</h2>
+      <div class="row">
+        <div class="col">
+          <ul class="what">${C.whatIs.map(w => `<li>${w}</li>`).join('')}</ul>
+          <div class="arch" id="arch">
+            <div class="node a">📱 Your phone<small>HTML + JS game</small></div>
+            <div class="wire"></div>
+            <div class="node b">Apps Script<small>doGet · doPost</small></div>
+            <div class="node c">Google Sheet<small>rows = data</small></div>
+          </div>
+          <div style="display:flex;align-items:baseline;gap:1rem"><span class="ping-count" id="pings">0</span><span class="lead">pings from your phones. Tap the button!</span></div>
+        </div>
+        <div class="col"><div class="eco">${C.ecosystem.map(e => `<div><b>${e.name}</b>${e.what}</div>`).join('')}</div></div>
+      </div>${cornerQR()}`;
+    every(2500, async () => {
+      await loadCounts();
+      const el = $('#pings'); if (!el) return;
+      const p = counts.pings || 0;
+      if (lastPings !== null && p > lastPings) spawn(Math.min(p - lastPings, 40));
+      lastPings = p; el.textContent = p;
+    });
+  },
+  // 4 Backend code
+  () => {
+    stage.innerHTML = `
+      <div class="eyebrow">The backend · Code.gs</div>
+      <h2>Your whole API is 15 lines.</h2>
+      <div class="row"><div class="col" style="flex:2.2" id="codewrap"></div><div class="col"><div class="note" id="note"></div>
+      <p class="lead muted" style="margin-top:1.4rem">Follow along on your phone. The highlighted line moves with mine, and you can copy the code.</p></div></div>`;
+    drawCode();
+  },
+  // 5 Deploy + quiz
+  () => {
+    stage.innerHTML = `
+      <div class="eyebrow">Deploying</div>
+      <h2>One click turns the script into a public URL.</h2>
+      <div class="row">
+        <div class="col panel"><h3>Deploy checklist</h3><ul class="checklist">${C.deploySteps.map(s => `<li>${s}</li>`).join('')}</ul></div>
+        <div class="col"><div class="panel"><h3>${C.quiz.q}</h3><div class="bars" id="bars"></div><div id="why"></div></div></div>
+      </div>`;
+    every(2500, async () => { await loadCounts(); drawQuiz(); });
+  },
+  // 6 Remote control
+  () => {
+    stage.innerHTML = `
+      <div class="eyebrow">Round 1.5 · The Sheet is a remote control</div>
+      <h2>I change a value. Your game changes.</h2>
+      <div class="row">
+        <div class="col">
+          <div class="panel"><div class="ctl" id="ctl6"></div></div>
+          <div class="note" id="note" style="margin-top:1rem;font-size:1.5rem"></div>
+        </div>
+        <div class="col" id="codewrap" style="flex:1.6"></div>
+        <div class="col panel" style="flex:.7"><h3>Top 5</h3><div id="lb"></div></div>
+      </div>`;
+    drawCtl(); drawCode();
+    every(3000, () => loadBoard('stroop', b => { if ($('#lb')) $('#lb').innerHTML = lbHtml(b.top, 5); }));
+  },
+  // 7 Gemini builds
+  () => {
+    stage.innerHTML = `
+      <div class="eyebrow">Gemini builds the next game</div>
+      <h2 style="font-size:3rem;margin-bottom:1rem">Same backend. New game. One prompt.</h2>
+      <div class="row">
+        <div class="col">
+          <div class="gbtns" id="gpick"></div>
+          <div class="prompt" id="prompt" style="margin-top:.8rem"></div>
+          <div class="btns" style="margin-top:.8rem"><button class="btn--amber" id="cpy">Copy prompt</button><a class="btn" href="${CFG.GEMINI_URL}" target="_blank">Open Gemini ↗</a></div>
+        </div>
+        <div class="col">
+          <div class="panel" style="padding:1.1rem 1.4rem"><h3 style="margin-bottom:.6rem">Room vote</h3><div class="bars" id="vbars" style="gap:.4rem"></div></div>
+          <div class="panel" style="margin-top:.8rem;padding:1.1rem 1.4rem"><h3 style="margin-bottom:.6rem">Push to every phone</h3>
+            <textarea id="html" placeholder="Paste the HTML Gemini wrote…"></textarea>
+            <div class="btns" style="margin-top:.6rem"><button class="btn--orange" id="push">Push Gemini's game</button></div>
+            <p class="muted" style="margin:.5rem 0 .3rem">Backup (pre-built, tested):</p>
+            <div class="gbtns" id="backup"></div>
+            <p class="muted" id="livestat"></p>
+          </div>
+        </div>
+      </div>
+      <div class="assign" style="margin-top:.9rem">
+        <div><b>Assignment 1</b>Build the Stroop game end to end with the codelab: ${esc(CFG.CODELAB_URL.replace(/^https?:\/\//, ''))}</div>
+        <div><b>Assignment 2</b>Pick one of these four prompts, paste it into Gemini with your own Apps Script URL, and ship it.</div>
+      </div>`;
+    $('#gpick').innerHTML = C.games.map(g => `<button data-g="${g.id}">${g.emoji} ${g.name}</button>`).join('');
+    $('#backup').innerHTML = C.games.map(g => `<button data-b="${g.id}">${g.emoji} ${g.name}</button>`).join('');
+    document.querySelectorAll('[data-g]').forEach(b => b.onclick = () => { chosenGame = b.dataset.g; drawPrompt(); });
+    document.querySelectorAll('[data-b]').forEach(b => b.onclick = () => pushLive({ type: 'url', src: `games/${b.dataset.b}.html` }, b.textContent));
+    $('#cpy').onclick = () => navigator.clipboard.writeText($('#prompt').textContent).then(() => { $('#cpy').textContent = 'Copied ✓'; setTimeout(() => $('#cpy').textContent = 'Copy prompt', 1500); });
+    $('#push').onclick = () => { const h = $('#html').value.trim(); if (!h) return alert('Paste the HTML first'); pushLive({ type: 'html', html: h }, "Gemini's game"); };
+    drawPrompt(); liveStat();
+    every(2500, async () => { await loadCounts(); drawVotes(); });
+  },
+  // 8 Finale
+  () => {
+    stage.innerHTML = `
+      <div class="eyebrow">Finale · all games combined</div>
+      <h2>And the AI Overlord is…</h2>
+      <div class="row"><div class="col" style="flex:1.3"><div class="podium" id="pod"></div><div id="teams"></div>
+        <p class="lead"><b>Winners:</b> come and see me after the session for your prizes.</p></div>
+        <div class="col panel"><h3>Top 10</h3><div id="lb"></div></div></div>`;
+    every(3000, () => loadBoard('all', b => {
+      if (!$('#pod')) return;
+      const t = b.top, slot = (r, cls, pos) => r ? `<div class="${cls}"><div class="pos">${pos}</div><div class="nm">${esc(r.name)}</div><div class="t">${esc(r.team)} · ${r.score}</div><div class="t">${BPS.rankTitle(r.score)}</div></div>` : `<div class="${cls}"><div class="pos">${pos}</div></div>`;
+      $('#pod').innerHTML = slot(t[1], 'p2', '2') + slot(t[0], 'p1', '1') + slot(t[2], 'p3', '3');
+      $('#teams').innerHTML = teamBar(b.teams);
+      $('#lb').innerHTML = lbHtml(t);
+    }));
+  },
+  // 9 Take home
+  () => {
+    stage.innerHTML = `
+      <div class="lobby">
+        <div>
+          <div class="eyebrow">Your turn</div>
+          <h1>Take it home.</h1>
+          <div class="assign" style="grid-template-columns:1fr">
+            <div><b>Assignment 1</b>Build the Stroop game with the codelab: ${esc(CFG.CODELAB_URL.replace(/^https?:\/\//, ''))}</div>
+            <div><b>Assignment 2</b>Pick one Gemini prompt from your phone (typing race, danfo runner, daily word, Lagos trivia), plug in your own Apps Script URL, ship it.</div>
+          </div>
+          <p class="lead" style="margin-top:1.6rem">Share what you build: <b>${esc(CFG.HANDLE)}</b> · <b>#DevFestLagos</b></p>
+        </div>
+        <div class="qr-big"><img src="${QR}" alt="Scan"><div class="url">${esc(joinHost)}</div><p class="muted">Prompts, codelab and links are on your phone.</p></div>
+      </div>`;
+  },
+];
+
+function drawCode() {
+  const lines = S.step === 4 ? C.backend : C.configCode;
+  const w = $('#codewrap'); if (!w) return;
+  w.innerHTML = codeHtml(lines, S.line);
+  const n = $('#note'); if (n) n.textContent = (lines[S.line] && lines[S.line].note) || '';
+}
+function drawCtl() {
+  const c = S.config, el = $('#ctl6'); if (!el) return;
+  el.innerHTML = `<div class="lab">Timer per round</div>
+    ${[5, 3, 2].map(t => `<button data-t="${t}" class="${c.timer === t ? 'on' : ''}">${t} seconds</button>`).join('')}
+    <div class="lab">Twists</div>
+    <button data-x="chaos" class="${c.chaos ? 'on' : ''}">Chaos: cards shuffle</button>
+    <button data-x="mirror" class="${c.mirror ? 'on' : ''}">Mirror words</button>
+    <button data-x="normal">Back to normal</button>`;
+  el.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { setState({ config: { ...S.config, timer: Number(b.dataset.t) } }); drawCtl(); });
+  el.querySelectorAll('[data-x]').forEach(b => b.onclick = () => {
+    const x = b.dataset.x;
+    const cfg = x === 'normal' ? { timer: 5, chaos: false, mirror: false } : { ...S.config, [x]: !S.config[x] };
+    setState({ config: cfg }); drawCtl();
+  });
+}
+function drawQuiz() {
+  const el = $('#bars'); if (!el) return;
+  const qz = counts.quiz || {}, total = Object.values(qz).reduce((a, b) => a + b, 0) || 1;
+  el.innerHTML = C.quiz.options.map(o => `<div class="bar ${S.quiz.reveal && o.id === C.quiz.answer ? 'right' : ''}"><span class="lbl"><b>${o.id}</b> ${o.text}</span><span class="track"><span class="fill" style="display:block;width:${(qz[o.id] || 0) / total * 100}%"></span></span><span class="cnt">${qz[o.id] || 0}</span></div>`).join('');
+  $('#why').innerHTML = S.quiz.reveal ? `<p class="lead" style="margin-top:1rem">${C.quiz.why}</p>` : `<p class="muted" style="margin-top:1rem">Press R to reveal.</p>`;
+}
+function drawVotes() {
+  const el = $('#vbars'); if (!el) return;
+  const v = counts.vote || {}, total = Object.values(v).reduce((a, b) => a + b, 0) || 1;
+  el.innerHTML = C.games.map(g => `<div class="bar" style="font-size:1.25rem"><span class="lbl" style="width:13rem">${g.emoji} ${g.name}</span><span class="track"><span class="fill" style="display:block;width:${(v[g.id] || 0) / total * 100}%"></span></span><span class="cnt">${v[g.id] || 0}</span></div>`).join('');
+  if (!chosenGame) { const lead = C.games.slice().sort((a, b) => (v[b.id] || 0) - (v[a.id] || 0))[0]; if (v[lead.id]) drawPrompt(lead.id); }
+}
+function drawPrompt(auto) {
+  const id = chosenGame || auto || C.games[0].id, g = C.games.find(x => x.id === id);
+  const url = BPS.MOCK ? '<paste your Apps Script web app URL>' : CFG.SCRIPT_URL;
+  if ($('#prompt')) $('#prompt').textContent = C.contract.replace('<paste your Apps Script web app URL>', url) + '\n\n' + g.prompt;
+  document.querySelectorAll('[data-g]').forEach(b => b.classList.toggle('on', b.dataset.g === id));
+}
+async function pushLive(body, label) {
+  const r = await admin({ op: 'live', ...body });
+  if (r && r.state) { S.live = r.state.live; liveStat(label); }
+}
+function liveStat(label) { const el = $('#livestat'); if (el) el.textContent = S.live.v ? `Live on phones: v${S.live.v}${label ? ' · ' + label : ''}` : 'Nothing pushed yet.'; }
+function spawn(n) {
+  const a = $('#arch'); if (!a) return;
+  for (let i = 0; i < n; i++) setTimeout(() => {
+    const p = document.createElement('i'); p.className = 'pkt';
+    p.style.background = ['#ef4e22', '#f9ab00', '#4285f4', '#34a853'][i % 4];
+    a.appendChild(p); setTimeout(() => p.remove(), 1700);
+  }, i * 60);
+}
+
+// ---------- render + input ----------
+function render() {
+  timers.forEach(clearInterval); timers = [];
+  $('#dots').innerHTML = Array.from({ length: TOTAL }, (_, i) => `<i class="${i === S.step ? 'on' : i < S.step ? 'done' : ''}"></i>`).join('');
+  $('#where').textContent = `Step ${S.step} of ${TOTAL - 1}`;
+  STEPS[S.step]();
+  if (S.step !== 0) every(6000, loadCounts);
+}
+document.addEventListener('keydown', e => {
+  if (e.target.tagName === 'TEXTAREA') return;
+  if (['ArrowRight', 'PageDown', ' '].includes(e.key)) { e.preventDefault(); go(S.step + 1); }
+  else if (['ArrowLeft', 'PageUp'].includes(e.key)) { e.preventDefault(); go(S.step - 1); }
+  else if (e.key === 'ArrowDown') { e.preventDefault(); moveLine(1); }
+  else if (e.key === 'ArrowUp') { e.preventDefault(); moveLine(-1); }
+  else if (e.key.toLowerCase() === 'r' && S.step === 5) { setState({ quiz: { ...S.quiz, reveal: !S.quiz.reveal } }); drawQuiz(); }
+  else if (e.key.toLowerCase() === 'f') { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); }
+});
+$('#prev').onclick = () => go(S.step - 1);
+$('#next').onclick = () => go(S.step + 1);
+$('#reset').onclick = async () => {
+  if (!confirm('Wipe all scores, players and votes and go back to the lobby?')) return;
+  const r = await admin({ op: 'reset' }); if (r && r.state) S = r.state; seenRows.clear(); lastPings = null; render();
+};
+let hideT; document.addEventListener('mousemove', e => {
+  if (e.clientY > innerHeight - 80) { $('#ctl').classList.add('on'); clearTimeout(hideT); hideT = setTimeout(() => $('#ctl').classList.remove('on'), 2500); }
+});
+
+// Resume where the session is (e.g. after a laptop restart).
+BPS.get('state').then(st => { S = st; render(); }).catch(() => { render(); flag('Could not reach Apps Script. Check SCRIPT_URL in config.js.'); });
+</script>
+</body>
+</html>

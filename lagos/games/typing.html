@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Typing race · Build, Play, Sync</title>
+<link rel="stylesheet" href="../brand.css">
+<style>
+  .target { background: #fff; padding: 18px; font: 600 22px/1.4 var(--font-mono); min-height: 96px; }
+  .target .ok { color: var(--g-green); } .target .bad { color: #fff; background: var(--red); } .target .rest { color: var(--muted); }
+  input { width: 100%; font: 20px var(--font-mono); padding: 14px; border: 2px solid var(--ink); margin-top: 10px; border-radius: 0; }
+  .timer { height: 8px; background: var(--line); margin: 10px 0; } .timer i { display: block; height: 100%; background: var(--orange); }
+  #start { width: 100%; margin-top: 12px; }
+</style></head>
+<body>
+<div class="tag">Round 2 · Typing race</div>
+<h2>Type the Lagos phrase. 30 seconds.</h2>
+<div id="app"></div>
+<script src="../config.js"></script><script src="../api.js"></script><script src="kit.js"></script>
+<script>
+const PHRASES = ['traffic for third mainland', 'nepa don take light', 'danfo dey come', 'jollof rice and plantain', 'shine your eye', 'no wahala my guy',
+  'apps script is free', 'push to production', 'lagos no dey carry last', 'one ecosystem endless opportunities', 'okada ride to ikeja', 'deploy as web app',
+  'suya after devfest', 'the sheet is my database', 'gemini wrote this game', 'yaba is silicon valley'];
+const app = document.getElementById('app');
+let words = 0, phrase = '', end = 0, raf;
+function idle() { app.innerHTML = `<p>Each completed phrase adds its words. Score = words per minute × 10.</p><button class="btn--orange" id="start">Start</button>`; document.getElementById('start').onclick = start; }
+function next() { phrase = PHRASES[Math.floor(Math.random() * PHRASES.length)]; draw(''); const i = document.getElementById('in'); i.value = ''; i.focus(); }
+function draw(v) {
+  let ok = 0; while (ok < v.length && v[ok] === phrase[ok]) ok++;
+  const bad = v.length > ok ? phrase.slice(ok, v.length) || ' ' : '';
+  document.getElementById('tg').innerHTML = `<span class="ok">${Kit.esc(phrase.slice(0, ok))}</span><span class="bad">${Kit.esc(bad)}</span><span class="rest">${Kit.esc(phrase.slice(ok + bad.length))}</span>`;
+}
+function start() {
+  Kit.ensureName(); words = 0; end = performance.now() + 30000;
+  app.innerHTML = `<div class="hud"><span id="w">0 words</span><span id="t">30s</span></div><div class="timer"><i id="bar"></i></div>
+    <div class="target" id="tg"></div><input id="in" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="type here">`;
+  const inp = document.getElementById('in');
+  inp.oninput = () => {
+    const v = inp.value.toLowerCase(); draw(v);
+    if (v.trim() === phrase) { words += phrase.split(' ').length; document.getElementById('w').textContent = words + ' words'; next(); }
+  };
+  next();
+  const tick = now => {
+    const left = end - now;
+    if (left <= 0) return Kit.over(app, 'typing', Math.round(words * 2 * 10), idle);
+    document.getElementById('bar').style.width = (left / 300) + '%';
+    document.getElementById('t').textContent = Math.ceil(left / 1000) + 's';
+    raf = requestAnimationFrame(tick);
+  };
+  raf = requestAnimationFrame(tick);
+}
+idle();
+</script></body></html>
