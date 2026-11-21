@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ibadan trivia · Build, Play, Sync</title>
+<link rel="stylesheet" href="../brand.css">
+<style>
+  .q { background: var(--ink); color: #fff; padding: 18px; font-size: 20px; line-height: 1.35; margin-top: 8px; }
+  .opts { display: grid; gap: 8px; margin-top: 10px; }
+  .opts button { justify-content: flex-start; text-align: left; background: #fff; color: var(--ink); box-shadow: inset 0 0 0 2px var(--ink); font-size: 17px; padding: 16px; }
+  .opts button.right { background: var(--g-green); color: #fff; box-shadow: none; } .opts button.wrong { background: var(--red); color: #fff; box-shadow: none; }
+  .timer { height: 8px; background: var(--line); margin: 10px 0 0; } .timer i { display: block; height: 100%; background: var(--orange); }
+  #start { width: 100%; margin-top: 12px; }
+</style></head>
+<body>
+<div class="tag">Round 2 · Ibadan trivia</div>
+<h2>10 questions. 8 seconds each.</h2>
+<div id="app"></div>
+<script src="../config.js"></script><script src="../api.js"></script><script src="kit.js"></script>
+<script>
+// [question, correct, ...wrong]
+const POOL = [
+  ['Ibadan is the capital of which state?', 'Oyo', 'Ogun', 'Osun', 'Ondo'],
+  ["Nigeria's first university, founded in 1948, is in Ibadan. Which one?", 'University of Ibadan', 'University of Lagos', 'Obafemi Awolowo University', 'University of Nigeria'],
+  ['Which Ibadan skyscraper was named after the crop that paid for it?', 'Cocoa House', 'Mapo Hall', 'Bower\'s Tower', 'Premier Hotel'],
+  ['Mapo Hall sits on top of which hill?', 'Mapo Hill', 'Aare Hill', 'Agodi Hill', 'Oke Bola Hill'],
+  ['What is the title of the traditional ruler of Ibadan?', 'Olubadan', 'Alaafin', 'Ooni', 'Oba of Lagos'],
+  ['Iyan is…', 'Pounded yam', 'Cassava flakes', 'Fried plantain', 'Bean cake'],
+  ['Classic amala is made from…', 'Yam flour', 'Rice flour', 'Maize', 'Beans'],
+  ['Ewedu soup is made from…', 'Jute leaves', 'Spinach', 'Bitter leaf', 'Okra'],
+  ['Which Lagos-born payments startup was acquired by Stripe in 2020?', 'Paystack', 'Flutterwave', 'Interswitch', 'Opay'],
+  ['Which company builds Gemini?', 'Google', 'Microsoft', 'Meta', 'Apple'],
+  ['Apps Script code is written in…', 'JavaScript', 'Python', 'Java', 'Go'],
+  ['Which function handles POST requests in an Apps Script web app?', 'doPost', 'onPost', 'handlePost', 'post'],
+  ['Which Sheet method adds a row at the bottom?', 'appendRow', 'addRow', 'pushRow', 'insertLast'],
+  ['GDG stands for…', 'Google Developer Groups', 'Global Dev Guild', 'Google Design Group', 'Great Developers Gathering'],
+  ['HTTP status 404 means…', 'Not Found', 'Server Error', 'Unauthorized', 'Moved'],
+  ['JSON stands for…', 'JavaScript Object Notation', 'Java Standard Output Network', 'JavaScript Online Nodes', 'Just Some Object Names'],
+  ['CSS stands for…', 'Cascading Style Sheets', 'Creative Style System', 'Computer Styled Sections', 'Colour Sheet Syntax'],
+  ['Which HTML tag holds JavaScript?', '<script>', '<js>', '<code>', '<javascript>'],
+  ['Which Apps Script service caches values for a few seconds or hours?', 'CacheService', 'StoreService', 'MemoryApp', 'QuickCache'],
+  ['What tool lets you write Apps Script locally and push with Git?', 'clasp', 'gsync', 'appsctl', 'scriptpush'],
+];
+const app = document.getElementById('app');
+const shuffle = a => a.map(v => [Math.random(), v]).sort((x, y) => x[0] - y[0]).map(x => x[1]);
+function idle() { app.innerHTML = `<p>Score = correct answers × 100, plus 10 points for every second left.</p><button class="btn--orange" id="start">Start</button>`; document.getElementById('start').onclick = start; }
+function start() {
+  Kit.ensureName();
+  const qs = shuffle(POOL).slice(0, 10);
+  let i = 0, score = 0, raf;
+  const ask = () => {
+    if (i === qs.length) return Kit.over(app, 'trivia', score, idle);
+    const [q, right, ...wrong] = qs[i], opts = shuffle([right, ...wrong]);
+    app.innerHTML = `<div class="hud"><span>Question ${i + 1}/10</span><span>${score} pts</span></div><div class="timer"><i id="bar"></i></div>
+      <div class="q">${Kit.esc(q)}</div><div class="opts">${opts.map(o => `<button>${Kit.esc(o)}</button>`).join('')}</div>`;
+    const t0 = performance.now(); let locked = false;
+    const finish = btn => {
+      if (locked) return; locked = true; cancelAnimationFrame(raf);
+      const left = Math.max(0, 8 - (performance.now() - t0) / 1000);
+      app.querySelectorAll('.opts button').forEach(b => { if (b.textContent === right) b.classList.add('right'); else if (b === btn) b.classList.add('wrong'); });
+      if (btn && btn.textContent === right) score += 100 + Math.round(left * 10);
+      i++; setTimeout(ask, 900);
+    };
+    app.querySelectorAll('.opts button').forEach(b => b.onclick = () => finish(b));
+    const tick = now => { const left = 1 - (now - t0) / 8000; if (left <= 0) return finish(null); document.getElementById('bar').style.width = left * 100 + '%'; raf = requestAnimationFrame(tick); };
+    raf = requestAnimationFrame(tick);
+  };
+  ask();
+}
+idle();
+</script></body></html>

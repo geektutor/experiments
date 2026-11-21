@@ -1,0 +1,43 @@
+/* DevFest brand tokens (cream, ink, amber, orange) */
+@import url('https://fonts.googleapis.com/css2?family=Faculty+Glyphic&family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;600&display=swap');
+
+:root {
+  --cream: #fff5d4;
+  --cream-2: #fcefcb;
+  --ink: #171717;
+  --amber: #f9ab00;
+  --orange: #ef4e22;
+  --red: #ea4335;
+  --green: #123d1f;
+  --navy: #1b3a73;
+  --amala: #6b3f1d;
+  --iyan: #2f6b45;
+  --g-blue: #4285f4;
+  --g-green: #34a853;
+  --muted: #6b665c;
+  --line: #e7dcb6;
+  --font-sans: "Geist", "Helvetica Neue", Arial, sans-serif;
+  --font-display: "Faculty Glyphic", "Geist", Georgia, serif;
+  --font-mono: "Geist Mono", ui-monospace, Menlo, monospace;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--cream); color: var(--ink); font-family: var(--font-sans); }
+h1, h2, h3, .display { font-family: var(--font-display); font-weight: 400; letter-spacing: -0.01em; margin: 0; }
+a { color: inherit; }
+button, .btn {
+  font: 500 16px var(--font-sans); border: 0; cursor: pointer; padding: 14px 20px;
+  background: var(--ink); color: #fff; border-radius: 0; text-decoration: none; display: inline-flex;
+  align-items: center; justify-content: center; gap: 8px;
+}
+button:disabled { opacity: .45; cursor: default; }
+.btn--light { background: #fff; color: var(--ink); }
+.btn--amber { background: var(--amber); color: var(--ink); }
+.btn--orange { background: var(--orange); color: #fff; }
+.btn--ghost { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 2px var(--ink); }
+.pill { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 13px; font-weight: 600; }
+.pill--Amala { background: var(--amala); color: #fff; }
+.pill--Iyan { background: var(--iyan); color: #fff; }
+.tag { font: 600 12px var(--font-sans); letter-spacing: .12em; text-transform: uppercase; }
+code, pre { font-family: var(--font-mono); }
+.mock-flag { position: fixed; top: 8px; right: 8px; z-index: 99; background: var(--amber); color: var(--ink);
+  font: 600 11px var(--font-sans); padding: 4px 8px; letter-spacing: .08em; }

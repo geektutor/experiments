@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#fff5d4">
+<title>Build, Play, Sync · DevFest Ibadan</title>
+<link rel="stylesheet" href="brand.css">
+<style>
+  body { min-height: 100svh; display: flex; flex-direction: column; -webkit-tap-highlight-color: transparent; }
+  header { display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; background: var(--ink); color: #fff; }
+  header .brand { font: 600 14px var(--font-sans); }
+  header .brand b { color: var(--amber); font-weight: 600; }
+  main { flex: 1; padding: 20px 16px 32px; max-width: 560px; width: 100%; margin: 0 auto; }
+  .eyebrow { color: var(--orange); }
+  h1 { font-size: 34px; line-height: 1.08; margin: 6px 0 12px; }
+  h2 { font-size: 26px; line-height: 1.1; margin: 4px 0 10px; }
+  p { line-height: 1.5; margin: 0 0 12px; }
+  .muted { color: var(--muted); }
+  .card { background: #fff; padding: 16px; margin: 12px 0; }
+  .stack > * + * { margin-top: 10px; }
+  .full { width: 100%; }
+  input[type=text] { width: 100%; font: 500 20px var(--font-sans); padding: 14px; border: 2px solid var(--ink); background: #fff; border-radius: 0; }
+  .teams { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .team { padding: 18px 10px; font: 600 18px var(--font-sans); background: #fff; color: var(--ink); box-shadow: inset 0 0 0 2px var(--ink); flex-direction: column; }
+  .team small { font-weight: 400; font-size: 13px; }
+  .team.on.Amala { background: var(--amala); color: #fff; box-shadow: none; }
+  .team.on.Iyan { background: var(--iyan); color: #fff; box-shadow: none; }
+  .big-num { font: 400 72px/1 var(--font-display); color: var(--orange); }
+  /* odd one out */
+  .rule { background: var(--ink); color: #fff; padding: 14px 16px; font-size: 18px; text-align: center; }
+  .rule b { color: var(--amber); }
+  .timer { height: 8px; background: var(--line); margin: 10px 0; }
+  .timer i { display: block; height: 100%; background: var(--orange); width: 100%; }
+  .hud { display: flex; justify-content: space-between; font: 600 15px var(--font-sans); }
+  .grid { display: grid; gap: 6px; margin-top: 10px; }
+  .cell { aspect-ratio: 1; background: #fff; border: 0; padding: 0; display: flex; align-items: center; justify-content: center; cursor: pointer; line-height: 1; color: var(--ink); }
+  .cell:active { background: var(--cream-2); }
+  .chips { display: flex; gap: 6px; flex-wrap: wrap; margin: 8px 0; }
+  .chip { background: var(--cream-2); padding: 4px 10px; font-size: 13px; font-weight: 600; }
+  .chip.hot { background: var(--orange); color: #fff; }
+  /* code */
+  pre.code { background: var(--ink); color: #e9e2c8; padding: 12px 0; font-size: 12.5px; line-height: 1.55; overflow-x: auto; margin: 0; }
+  pre.code div { padding: 0 12px; white-space: pre; }
+  pre.code div.hl { background: rgba(249,171,0,.22); box-shadow: inset 3px 0 0 var(--amber); color: #fff; }
+  .note { background: var(--amber); padding: 12px 14px; font-weight: 500; }
+  /* options */
+  .opt { width: 100%; justify-content: flex-start; text-align: left; background: #fff; color: var(--ink); box-shadow: inset 0 0 0 2px var(--ink); padding: 16px; font-size: 17px; }
+  .opt b { margin-right: 10px; }
+  .opt small { display: block; font-weight: 400; font-size: 13px; color: inherit; opacity: .8; }
+  .opt.picked { background: var(--ink); color: #fff; }
+  .opt.right { background: var(--g-green); color: #fff; box-shadow: none; }
+  .opt.wrong { background: var(--red); color: #fff; box-shadow: none; }
+  .ping { font: 400 40px var(--font-display); background: var(--orange); border-radius: 50%; aspect-ratio: 1; width: 100%; max-width: 260px; margin: 8px auto; display: flex; }
+  .ping:active { transform: scale(.95); background: var(--amber); color: var(--ink); }
+  .eco { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .eco div { background: #fff; padding: 10px; font-size: 13px; }
+  .eco b { display: block; font-size: 14px; }
+  .tabs { display: grid; grid-template-columns: repeat(3, 1fr); margin: -4px 0 12px; }
+  .tabs button { padding: 12px 4px; font-size: 14px; background: #fff; color: var(--ink); }
+  .tabs button.on { background: var(--ink); color: #fff; }
+  iframe.live { width: 100%; height: 72svh; border: 0; background: #fff; display: block; }
+  .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: var(--ink); color: #fff; padding: 10px 16px; font-size: 14px; opacity: 0; transition: opacity .2s; pointer-events: none; z-index: 20; }
+  .toast.on { opacity: 1; }
+  .over { text-align: center; }
+  .over .title { font: 400 26px var(--font-display); color: var(--navy); }
+  /* finale */
+  .count { font: 400 120px/1 var(--font-display); color: var(--orange); text-align: center; margin: 20px 0; }
+  .pull { width: 100%; aspect-ratio: 1; max-height: 60svh; font: 400 56px var(--font-display); color: #fff; border-radius: 0; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+  .pull.Amala { background: var(--amala); } .pull.Iyan { background: var(--iyan); }
+  .pull:active { transform: scale(.97); filter: brightness(1.15); }
+  .holes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 10px; touch-action: manipulation; }
+  .hole { aspect-ratio: 1; background: #e8dcb5; border-radius: 50%; display: flex; align-items: center; justify-content: center; position: relative; overflow: hidden; box-shadow: inset 0 8px 0 rgba(0,0,0,.08); }
+  .item { width: 78%; height: 78%; border: 0; padding: 0; background: none; display: flex; align-items: center; justify-content: center; font-size: 52px; animation: up .12s ease-out; cursor: pointer; position: relative; }
+  @keyframes up { from { transform: translateY(60%); } }
+  .bowl { position: relative; width: 100%; height: 100%; }
+  .bowl .dome { position: absolute; left: 14%; right: 14%; top: 14%; height: 52%; border-radius: 50% 50% 40% 40%; }
+  .bowl .dish { position: absolute; left: 4%; right: 4%; bottom: 10%; height: 34%; background: #c7c2b6; border-radius: 0 0 50% 50%; }
+  .bowl.amala .dome { background: radial-gradient(circle at 35% 30%, #8a5a33, #4e2c12); }
+  .bowl.iyan .dome { background: radial-gradient(circle at 35% 30%, #ffffff, #e6e0cf); box-shadow: inset 0 0 0 1px #d9d2bd; }
+  .hit { position: absolute; font: 700 22px var(--font-sans); pointer-events: none; animation: rise .6s forwards; }
+  @keyframes rise { to { transform: translateY(-30px); opacity: 0; } }
+  .legend { display: flex; gap: 14px; align-items: center; justify-content: center; font-size: 14px; margin: 6px 0; }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .legend .bowl { width: 34px; height: 34px; display: inline-block; }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">DevFest <b>Ibadan</b> · Build, Play, Sync</div>
+  <span id="me"></span>
+</header>
+<main id="view"></main>
+<div class="toast" id="toast"></div>
+
+<script src="config.js"></script>
+<script src="api.js"></script>
+<script src="content.js"></script>
+<script>
+const C = BPS_CONTENT, $ = s => document.querySelector(s), view = $('#view');
+if (BPS.MOCK) document.body.insertAdjacentHTML('beforeend', '<div class="mock-flag">REHEARSAL MODE</div>');
+let S = JSON.parse(JSON.stringify(BPS.DEFAULT_STATE));
+let clockOff = 0;                         // server time - phone time
+const serverNow = () => Date.now() + clockOff;
+let renderedStep = -1, tab7 = null, liveShown = 0;
+const uid = localStorage.getItem('bps_id') || (() => { const u = Math.random().toString(36).slice(2, 10); localStorage.setItem('bps_id', u); return u; })();
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const toast = m => { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('on'), 1600); };
+const copy = (txt, msg = 'Copied') => navigator.clipboard.writeText(txt).then(() => toast(msg), () => toast('Long-press to copy'));
+const TEAM_INFO = { Amala: 'with ewedu & gbegiri', Iyan: 'with efo riro' };
+
+// Phones that played in Lagos have an old team saved; ask again.
+if (!BPS.TEAMS.includes(localStorage.getItem('bps_team'))) { localStorage.removeItem('bps_name'); localStorage.removeItem('bps_team'); }
+
+// ---------------- join ----------------
+function renderMe() {
+  const me = BPS.me();
+  $('#me').innerHTML = me.name ? `<span class="pill pill--${me.team}">${esc(me.name)}</span>` : '';
+  $('#me').onclick = () => { if (confirm('Change your name or team?')) { localStorage.removeItem('bps_name'); renderedStep = -1; render(); } };
+}
+function joinScreen() {
+  let team = localStorage.getItem('bps_team') || '';
+  view.innerHTML = `
+    <div class="tag eyebrow">Welcome to the session</div>
+    <h1>Today we're building a game. You're player one.</h1>
+    <p class="muted">Pick a name for the leaderboard and choose your side.</p>
+    <div class="stack">
+      <input type="text" id="nm" maxlength="16" placeholder="Your name" autocomplete="nickname">
+      <div class="teams">
+        ${BPS.TEAMS.map(t => `<button class="team ${t} ${team === t ? 'on' : ''}" data-t="${t}">Team ${t}<small>${TEAM_INFO[t]}</small></button>`).join('')}
+      </div>
+      <button class="btn--orange full" id="go">Join the game</button>
+    </div>`;
+  view.querySelectorAll('.team').forEach(b => b.onclick = () => {
+    team = b.dataset.t; view.querySelectorAll('.team').forEach(x => x.classList.toggle('on', x === b));
+  });
+  $('#go').onclick = async () => {
+    const name = $('#nm').value.trim().replace(/[<>]/g, '');
+    if (!name) return toast('Add a name first');
+    if (!team) return toast('Pick Amala or Iyan');
+    localStorage.setItem('bps_name', name); localStorage.setItem('bps_team', team);
+    $('#go').disabled = true;
+    BPS.retry(() => BPS.post({ action: 'join', name, team })).catch(() => {});
+    renderMe(); renderedStep = -1; render();
+  };
+}
+
+// ---------------- Odd One Out ----------------
+const FOODS = ['🍲', '🍚', '🍗', '🥘', '🍌', '🥭', '🍍', '🌽', '🥥', '🍠', '🌶️', '🥚', '🍞', '🍉', '🥜', '🍅', '🧅', '🍊', '🥑', '🍔', '🍕', '🍩', '🍪', '🧀'];
+const LOOKALIKES = [['🍊', '🍑'], ['🍎', '🍅'], ['🍏', '🍐'], ['🍗', '🍖'], ['🧅', '🧄'], ['🍋', '🧀'], ['🍪', '🍘']];
+const pick = a => a[Math.floor(Math.random() * a.length)];
+function makeRound(streak) {
+  const n = streak < 4 ? 3 : streak < 9 ? 4 : 5;
+  let base, odd;
+  if (S.config.lookalike) { const pair = pick(LOOKALIKES); [base, odd] = Math.random() < .5 ? pair : [pair[1], pair[0]]; }
+  else { base = pick(FOODS); do { odd = pick(FOODS); } while (odd === base); }
+  return { n, base, odd, k: Math.floor(Math.random() * n * n) };
+}
+let game = null;
+function oddScreen(headline, sub) {
+  view.innerHTML = `
+    <div class="tag eyebrow">${headline}</div>
+    <h2>Odd One Out</h2>
+    <p class="muted">${sub}</p>
+    <div id="game"></div>`;
+  oddIdle();
+}
+function oddIdle(msg) {
+  const g = $('#game'); if (!g) return;
+  g.innerHTML = `${msg || ''}
+    <div class="card stack">
+      <p><b>How to play:</b> one food in the grid is different. Tap it before the bar runs out. The grid grows and the clock shrinks.</p>
+      <button class="btn--orange full" id="play">${msg ? 'Play again' : 'Start'}</button>
+    </div>`;
+  $('#play').onclick = startGame;
+}
+function configChips() {
+  const c = S.config;
+  return `<div class="chips"><span class="chip ${c.timer < 5 ? 'hot' : ''}">⏱ ${c.timer}s</span>${c.chaos ? '<span class="chip hot">CHAOS</span>' : ''}${c.lookalike ? '<span class="chip hot">LOOKALIKES</span>' : ''}</div>`;
+}
+function startGame() { game = { score: 0, streak: 0, alive: true }; nextRound(); }
+function drawGrid(r) {
+  const size = r.n === 3 ? 54 : r.n === 4 ? 42 : 32;
+  const cells = Array.from({ length: r.n * r.n }, (_, i) => `<button class="cell" data-i="${i}" style="font-size:${size}px">${i === r.k ? r.odd : r.base}</button>`).join('');
+  const el = $('#cells'); el.style.gridTemplateColumns = `repeat(${r.n}, 1fr)`; el.innerHTML = cells;
+  el.querySelectorAll('.cell').forEach(b => b.onclick = () => answer(Number(b.dataset.i)));
+}
+function nextRound() {
+  const g = $('#game'); if (!g || !game) return;
+  const r = makeRound(game.streak); game.round = r;
+  const base = Number(S.config.timer) || 5;
+  const dur = Math.max(base * 0.5, base - game.streak * 0.15) * 1000;
+  g.innerHTML = `
+    ${configChips()}
+    <div class="hud"><span>Score ${game.score}</span><span>Streak ${game.streak}</span></div>
+    <div class="timer"><i id="bar"></i></div>
+    <div class="rule">Find the odd one out</div>
+    <div class="grid" id="cells"></div>`;
+  drawGrid(r);
+  const t0 = performance.now(), bar = $('#bar');
+  cancelAnimationFrame(game.raf); clearInterval(game.chaos);
+  const tick = now => {
+    if (!game || game.round !== r) return;
+    const left = 1 - (now - t0) / dur;
+    if (left <= 0) return gameOver('Too slow!');
+    bar.style.width = (left * 100) + '%';
+    game.raf = requestAnimationFrame(tick);
+  };
+  game.raf = requestAnimationFrame(tick);
+  if (S.config.chaos) game.chaos = setInterval(() => { if (!game || game.round !== r) return; r.k = Math.floor(Math.random() * r.n * r.n); drawGrid(r); }, 1100);
+}
+function answer(i) {
+  if (!game || !game.alive) return;
+  if (i === game.round.k) {
+    game.score += 100 + game.streak * 10; game.streak++;
+    if (navigator.vibrate) navigator.vibrate(15);
+    nextRound();
+  } else gameOver('Not that one!');
+}
+async function gameOver(why) {
+  if (!game || !game.alive) return;
+  game.alive = false; cancelAnimationFrame(game.raf); clearInterval(game.chaos);
+  const score = game.score, r = game.round; game = null;
+  const best = Math.max(score, Number(localStorage.getItem('bps_best_oddone')) || 0);
+  localStorage.setItem('bps_best_oddone', best);
+  oddIdle(`<div class="card over"><div class="tag">${why} The odd one was ${r.odd}</div><div class="big-num">${score}</div><div class="title">${BPS.rankTitle(score)}</div><p class="muted" id="sent">Sending your score…</p></div>`);
+  try {
+    const res = await BPS.submitScore('oddone', score);
+    if (res && res.row) localStorage.setItem('bps_lastRow', res.row);
+    const s = $('#sent'); if (s) s.textContent = res && res.row ? `Saved to row #${res.row} of a Google Sheet. Best: ${best}` : `Saved. Best: ${best}`;
+  } catch (e) { const s = $('#sent'); if (s) s.textContent = 'Network busy. Your best is saved on this phone; play again to retry.'; }
+}
+
+// ---------------- finale: tug of war + tap the amala ----------------
+let fin = null;          // { round, mode, phase: 'count'|'tug'|'amala'|'done', ... }
+const finaleOn = () => S.finale.round && serverNow() < S.finale.startAt + S.finale.dur * 1000 + 1500;
+function update8() {
+  const f = S.finale, me = BPS.me();
+  if (fin && fin.round === f.round && fin.phase !== 'done') return;          // a round is running on this phone
+  if (finaleOn() && (!fin || fin.round !== f.round)) return armFinale();
+  // Vote / waiting screen
+  const mine = localStorage.getItem('bps_finale_vote');
+  const last = fin && fin.phase === 'done' ? fin.resultHtml : '';
+  view.innerHTML = `
+    <div class="tag eyebrow">The finale</div>
+    ${last}
+    <h2>${last ? 'Next up: watch the screen' : 'How should we finish?'}</h2>
+    <p class="muted">Vote, then keep this page open. When the round starts, your phone counts down with everyone else's.</p>
+    <div class="stack">${C.finaleOptions.map(o => `<button class="opt ${mine === o.id ? 'picked' : ''}" data-f="${o.id}"><b>${o.emoji}</b>${o.name}<small>${o.what}</small></button>`).join('')}</div>
+    <p class="muted" style="margin-top:12px">You're on <span class="pill pill--${me.team}">Team ${me.team}</span></p>`;
+  view.querySelectorAll('[data-f]').forEach(b => b.onclick = () => {
+    localStorage.setItem('bps_finale_vote', b.dataset.f);
+    BPS.retry(() => BPS.post({ action: 'answer', id: uid, kind: 'finale', choice: b.dataset.f })).catch(() => {});
+    toast('Vote counted'); update8();
+  });
+}
+function armFinale() {
+  const f = S.finale, me = BPS.me();
+  fin = { round: f.round, mode: f.mode, phase: 'count' };
+  const isTug = f.mode === 'tug';
+  view.innerHTML = `
+    <div class="tag eyebrow">${isTug ? 'Tug of war' : 'Tap the Amala'}</div>
+    <h2>${isTug ? `Pull for Team ${me.team}!` : 'Tap only the amala'}</h2>
+    ${isTug ? `<p>Tap the big button as fast as you can for ${f.dur} seconds. Every tap pulls the rope on the big screen.</p>`
+            : `<div class="legend"><span><span class="bowl amala"><span class="dome"></span><span class="dish"></span></span>Amala +10</span><span><span class="bowl iyan"><span class="dome"></span><span class="dish"></span></span>Iyan −15</span><span>🍚🍞🍝 −10</span></div>`}
+    <div class="count" id="cd">…</div>`;
+  const tick = () => {
+    if (!fin || fin.round !== f.round || fin.phase !== 'count') return;
+    const left = f.startAt - serverNow();
+    if (left <= 0) return isTug ? runTug() : runAmala();
+    const el = $('#cd'); if (el) el.textContent = Math.ceil(left / 1000);
+    if (left < 3200 && navigator.vibrate && Math.ceil(left / 1000) !== fin.lastBeep) { fin.lastBeep = Math.ceil(left / 1000); navigator.vibrate(30); }
+    requestAnimationFrame(tick);
+  };
+  tick();
+}
+function endsAt() { return S.finale.startAt + S.finale.dur * 1000; }
+function runTug() {
+  const me = BPS.me(), round = fin.round;
+  fin.phase = 'tug'; fin.taps = 0; fin.pending = 0;
+  view.innerHTML = `
+    <div class="hud"><span id="tt">${S.finale.dur}s</span><span id="tc">0 taps</span></div>
+    <div class="timer"><i id="bar"></i></div>
+    <button class="pull ${me.team}" id="pull">PULL!</button>
+    <p class="muted" style="text-align:center">Team ${me.team} · look up at the rope</p>`;
+  const btn = $('#pull');
+  btn.addEventListener('pointerdown', e => {
+    e.preventDefault(); fin.taps++; fin.pending++;
+    $('#tc').textContent = fin.taps + ' taps';
+  });
+  const flush = () => {
+    const n = Math.min(fin.pending, 60); fin.pending -= n;
+    if (n) BPS.post({ action: 'tug', round, team: me.team, n }).catch(() => { fin.pending += n; });
+  };
+  const sender = setInterval(flush, 2200 + Math.random() * 1200);
+  const tick = () => {
+    if (!fin || fin.round !== round) return clearInterval(sender);
+    const left = endsAt() - serverNow();
+    if (left <= 0) {
+      clearInterval(sender); flush();
+      const score = fin.taps * 5;
+      fin.phase = 'done';
+      fin.resultHtml = `<div class="card over"><div class="tag">Tug of war over</div><div class="big-num">${fin.taps}</div><p>taps for Team ${me.team} (+${score} points)</p></div>`;
+      if (fin.taps) BPS.submitScore('tug', score).catch(() => {});
+      return update8();
+    }
+    $('#tt').textContent = Math.ceil(left / 1000) + 's';
+    $('#bar').style.width = (left / (S.finale.dur * 10)) + '%';
+    requestAnimationFrame(tick);
+  };
+  tick();
+}
+function runAmala() {
+  const round = fin.round;
+  fin.phase = 'amala'; fin.score = 0;
+  view.innerHTML = `
+    <div class="hud"><span id="tt">${S.finale.dur}s</span><span id="ts">0 pts</span></div>
+    <div class="timer"><i id="bar"></i></div>
+    <div class="holes" id="holes">${'<div class="hole"></div>'.repeat(9)}</div>
+    <div class="legend"><span>Amala +10</span><span>Iyan −15</span><span>Others −10</span></div>`;
+  const holes = [...document.querySelectorAll('.hole')];
+  const kinds = () => { const r = Math.random(); return r < .5 ? 'amala' : r < .75 ? 'iyan' : pick(['🍚', '🍞', '🍝']); };
+  const spawn = () => {
+    if (!fin || fin.round !== round || fin.phase !== 'amala') return;
+    const free = holes.filter(h => !h.firstChild); if (!free.length) return;
+    const h = pick(free), k = kinds();
+    const it = document.createElement('button'); it.className = 'item';
+    it.innerHTML = k === 'amala' || k === 'iyan' ? `<span class="bowl ${k}"><span class="dome"></span><span class="dish"></span></span>` : k;
+    const pts = k === 'amala' ? 10 : k === 'iyan' ? -15 : -10;
+    it.addEventListener('pointerdown', e => {
+      e.preventDefault(); if (!it.isConnected) return;
+      fin.score = Math.max(0, fin.score + pts); $('#ts').textContent = fin.score + ' pts';
+      const pop = document.createElement('span'); pop.className = 'hit'; pop.textContent = (pts > 0 ? '+' : '') + pts;
+      pop.style.color = pts > 0 ? 'var(--g-green)' : 'var(--red)'; h.appendChild(pop); setTimeout(() => pop.remove(), 600);
+      it.remove(); if (navigator.vibrate) navigator.vibrate(pts > 0 ? 10 : 60);
+    });
+    h.appendChild(it);
+    setTimeout(() => it.remove(), 750 + Math.random() * 400);
+  };
+  const spawner = setInterval(spawn, 380);
+  const tick = () => {
+    if (!fin || fin.round !== round) return clearInterval(spawner);
+    const left = endsAt() - serverNow();
+    if (left <= 0) {
+      clearInterval(spawner);
+      const score = fin.score; fin.phase = 'done';
+      fin.resultHtml = `<div class="card over"><div class="tag">Tap the Amala over</div><div class="big-num">${score}</div><p class="muted">points for Team ${BPS.me().team}</p></div>`;
+      if (score) BPS.submitScore('amala', score).catch(() => {});
+      return update8();
+    }
+    $('#tt').textContent = Math.ceil(left / 1000) + 's';
+    $('#bar').style.width = (left / (S.finale.dur * 10)) + '%';
+    requestAnimationFrame(tick);
+  };
+  tick();
+}
+
+// ---------------- steps ----------------
+const codeBlock = (lines, hl) => `<pre class="code">${lines.map((l, i) => `<div class="${i === hl ? 'hl' : ''}">${esc(l.code) || ' '}</div>`).join('')}</pre>`;
+
+const STEPS = {
+  0: () => {
+    const me = BPS.me();
+    view.innerHTML = `
+      <div class="tag eyebrow">You're in</div>
+      <h1>Welcome, ${esc(me.name)}.</h1>
+      <p>You're playing for <span class="pill pill--${me.team}">Team ${me.team}</span>. Keep this page open: it follows the screen on stage.</p>
+      <div class="card"><p><b>What happens next:</b> you play a game, then we look under the hood at how your phone, Google Sheets, Apps Script and Gemini fit together. We finish with a team battle.</p><p class="muted">Every point counts for your team.</p></div>`;
+  },
+  1: () => oddScreen('Round 1', 'Your score goes on the big screen. Play as many times as you like; your best counts.'),
+  2: () => {
+    const row = localStorage.getItem('bps_lastRow');
+    view.innerHTML = `
+      <div class="tag eyebrow">Where did your score go?</div>
+      ${row ? `<h2>Your last score landed in</h2><div class="big-num">row #${row}</div><p>of a Google Sheet. Look at the screen: it's the same row.</p>`
+            : `<h2>You haven't played yet</h2><p>Play one round and watch your row appear on the big screen.</p>`}
+      <div id="game"></div>`;
+    oddIdle();
+  },
+  3: () => {
+    view.innerHTML = `
+      <div class="tag eyebrow">How it works</div>
+      <h2>Send a ping to Apps Script</h2>
+      <p class="muted">Every tap travels from your phone to Google's servers and back onto the screen.</p>
+      <button class="ping" id="ping">Ping</button>
+      <p style="text-align:center" class="muted" id="pc">0 pings sent</p>
+      <h2 style="margin-top:20px">What is Apps Script?</h2>
+      <div class="card stack">${C.whatIs.map(w => `<div>• ${w}</div>`).join('')}</div>
+      <div class="eco">${C.ecosystem.map(e => `<div><b>${e.name}</b>${e.what}</div>`).join('')}</div>`;
+    let pending = 0, total = 0, timer = null;
+    const flush = () => { const n = pending; pending = 0; timer = null; if (n) BPS.post({ action: 'ping', n }).catch(() => {}); };
+    $('#ping').onclick = () => {
+      pending++; total++; $('#pc').textContent = `${total} ping${total > 1 ? 's' : ''} sent`;
+      if (navigator.vibrate) navigator.vibrate(10);
+      if (!timer) timer = setTimeout(flush, 3000 + Math.random() * 2000);
+    };
+  },
+  4: () => {
+    view.innerHTML = `
+      <div class="tag eyebrow">The whole backend</div>
+      <h2>15 lines. No server.</h2>
+      <div id="note" class="note"></div>
+      <div id="code"></div>
+      <button class="btn--ghost full" id="cp" style="margin-top:10px">Copy this code</button>`;
+    $('#cp').onclick = () => copy(C.backend.map(l => l.code).join('\n'));
+    update4();
+  },
+  5: () => {
+    const qz = C.quiz;
+    view.innerHTML = `
+      <div class="tag eyebrow">Deploying · quick quiz</div>
+      <h2>${qz.q}</h2>
+      <div class="stack" id="opts">${qz.options.map(o => `<button class="opt" data-id="${o.id}"><b>${o.id}</b>${o.text}</button>`).join('')}</div>
+      <div id="why"></div>`;
+    view.querySelectorAll('.opt').forEach(b => b.onclick = () => {
+      if (S.quiz.reveal) return;
+      localStorage.setItem('bps_quiz', b.dataset.id);
+      BPS.retry(() => BPS.post({ action: 'answer', id: uid, kind: 'quiz', choice: b.dataset.id })).catch(() => {});
+      update5(); toast('Answer locked in');
+    });
+    update5();
+  },
+  6: () => oddScreen('Round 1.5 · Remote control', 'Sodiq is editing a cell in the Google Sheet. Watch the rules change on your phone.'),
+  7: () => {
+    view.innerHTML = `
+      <div class="tag eyebrow">Gemini builds the next game</div>
+      <div class="tabs"><button data-t="vote">Vote</button><button data-t="play">Play</button><button data-t="hw">Assignments</button></div>
+      <div id="t7"></div>`;
+    view.querySelectorAll('.tabs button').forEach(b => b.onclick = () => { tab7 = b.dataset.t; draw7(); });
+    tab7 = S.live.v > 0 ? 'play' : (tab7 || 'vote');
+    draw7();
+  },
+  8: () => { fin = fin && fin.round === S.finale.round ? fin : null; update8(); },
+  9: () => {
+    view.innerHTML = `<div class="tag eyebrow">Final results</div><h2>Your rank</h2><div id="rank" class="card">Loading…</div><div id="cert"></div><button class="btn--ghost full" id="rf">Refresh</button>`;
+    $('#rf').onclick = loadRank; loadRank(); update9();
+  },
+  10: () => {
+    const cfg = BPS.CFG;
+    view.innerHTML = `
+      <div class="tag eyebrow">Your turn</div>
+      <h1>Take it home.</h1>
+      <div class="stack">
+        ${cfg.TEMPLATE_COPY_URL ? `<a class="btn btn--orange full" href="${cfg.TEMPLATE_COPY_URL}" target="_blank">Make a copy of the Sheet + script</a>` : ''}
+        <a class="btn full" href="${cfg.CODELAB_URL}" target="_blank">Assignment 1 · Stroop codelab</a>
+        <button class="btn--ghost full" id="a2">Assignment 2 · Pick a game prompt</button>
+      </div>
+      <div id="hw"></div>
+      <p class="muted" style="margin-top:20px">Share what you build and tag ${cfg.HANDLE} · ${cfg.HASHTAG}</p>`;
+    $('#a2').onclick = () => { $('#hw').innerHTML = promptsHtml(); wirePrompts(); };
+  },
+};
+
+function update4() {
+  const hl = S.line || 0, l = C.backend[Math.min(hl, C.backend.length - 1)];
+  if ($('#code')) $('#code').innerHTML = codeBlock(C.backend, hl);
+  if ($('#note')) $('#note').textContent = l.note || 'Follow the highlighted line.';
+  const el = document.querySelector('pre.code .hl'); if (el) el.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+}
+function update5() {
+  const mine = localStorage.getItem('bps_quiz');
+  view.querySelectorAll('.opt').forEach(b => {
+    b.className = 'opt';
+    if (S.quiz.reveal) { if (b.dataset.id === C.quiz.answer) b.classList.add('right'); else if (b.dataset.id === mine) b.classList.add('wrong'); }
+    else if (b.dataset.id === mine) b.classList.add('picked');
+  });
+  if ($('#why')) $('#why').innerHTML = S.quiz.reveal ? `<div class="card"><b>${mine === C.quiz.answer ? 'Correct!' : 'The answer is ' + C.quiz.answer}</b><p>${C.quiz.why}</p></div>` : '';
+}
+function update9() {
+  const el = $('#cert'); if (!el) return;
+  const c = S.cert, me = BPS.me();
+  if (!c.name) { el.innerHTML = ''; return; }
+  const mine = c.name === me.name;
+  el.innerHTML = `<div class="card stack" style="background:${mine ? 'var(--amber)' : '#fff'}">
+    <b>${mine ? 'You won! Your certificate is ready.' : `Certificate generated for ${esc(c.name)}`}</b>
+    <p class="muted">Apps Script just made it in Google Slides, live.</p>
+    ${mine && c.url ? `<a class="btn full" href="${c.url}" target="_blank">Open my certificate</a>` : ''}</div>`;
+}
+function promptsHtml() {
+  return `<div class="card stack"><p><b>Assignment 2:</b> pick one game, paste the prompt into Gemini with your own Apps Script URL, and ship it.</p></div>
+    ${C.games.map(g => `<div class="card stack"><b>${g.emoji} ${g.name}</b><p class="muted">${esc(g.prompt)}</p><button class="btn--amber full" data-g="${g.id}">Copy full prompt</button></div>`).join('')}`;
+}
+function wirePrompts() {
+  document.querySelectorAll('[data-g]').forEach(b => b.onclick = () => copy(C.contract + '\n\n' + C.games.find(g => g.id === b.dataset.g).prompt, 'Prompt copied. Paste it into Gemini.'));
+}
+function draw7() {
+  view.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.t === tab7));
+  const t = $('#t7'); if (!t) return;
+  if (tab7 === 'vote') {
+    const mine = localStorage.getItem('bps_vote');
+    t.innerHTML = `<h2>Which game should Gemini build live?</h2><div class="stack">${C.games.map(g => `<button class="opt ${mine === g.id ? 'picked' : ''}" data-v="${g.id}"><b>${g.emoji}</b>${g.name}</button>`).join('')}</div>`;
+    t.querySelectorAll('[data-v]').forEach(b => b.onclick = () => {
+      localStorage.setItem('bps_vote', b.dataset.v);
+      BPS.retry(() => BPS.post({ action: 'answer', id: uid, kind: 'vote', choice: b.dataset.v })).catch(() => {});
+      toast('Vote counted'); draw7();
+    });
+  } else if (tab7 === 'play') {
+    if (!S.live.v) { t.innerHTML = `<div class="card"><h2>Gemini is still building…</h2><p class="muted">The new game appears here the moment it's pushed live. Meanwhile, vote or grab a prompt.</p></div>`; liveShown = 0; return; }
+    if (liveShown === S.live.v && t.querySelector('iframe')) return;
+    liveShown = S.live.v;
+    t.innerHTML = `<iframe class="live" id="live" allow="vibrate"></iframe><p class="muted">Round 2 · scores go to the same Sheet.</p>`;
+    const fr = $('#live');
+    if (S.live.type === 'url') fr.src = S.live.src + (BPS.MOCK ? (S.live.src.includes('?') ? '&' : '?') + 'mock=1' : '');
+    else BPS.retry(() => BPS.get('live')).then(r => { fr.srcdoc = r.html || '<p>Nothing yet</p>'; });
+  } else {
+    t.innerHTML = `<div class="card stack"><b>Assignment 1 · Build the Stroop game</b><p class="muted">Follow the full codelab: Sheet, Apps Script, deploy, game.</p><a class="btn full" href="${BPS.CFG.CODELAB_URL}" target="_blank">Open the codelab</a></div>${promptsHtml()}`;
+    wirePrompts();
+  }
+}
+async function loadRank() {
+  const me = BPS.me(), el = $('#rank'); if (!el) return;
+  try {
+    const b = await BPS.retry(() => BPS.get('board', { game: 'all' }));
+    const i = b.ranks.findIndex(r => r[0] === me.name && r[1] === me.team);
+    const leader = b.teams.Amala >= b.teams.Iyan ? 'Amala' : 'Iyan';
+    if (i < 0) { el.innerHTML = `<p>No score yet.</p><p class="muted">Team ${leader} wins the battle.</p>`; return; }
+    const score = b.ranks[i][2];
+    el.innerHTML = `<div class="over"><div class="tag">Rank of ${b.players}</div><div class="big-num">#${i + 1}</div><div class="title">${BPS.rankTitle(score)}</div><p>${score} points across all games</p><p class="muted">Team ${leader} is winning the team battle.</p></div>`;
+  } catch (e) { el.textContent = 'Network busy. Tap refresh.'; }
+}
+
+// ---------------- sync ----------------
+function render() {
+  renderMe();
+  if (!BPS.me().name) { renderedStep = -2; return joinScreen(); }
+  if (S.step !== renderedStep) {
+    if (game) { cancelAnimationFrame(game.raf); clearInterval(game.chaos); game = null; }
+    if (renderedStep === 8 && fin && fin.phase !== 'done') fin = null;
+    renderedStep = S.step; (STEPS[S.step] || STEPS[0])(); window.scrollTo(0, 0);
+  } else {
+    if (S.step === 4) update4();
+    if (S.step === 5) update5();
+    if (S.step === 7 && (tab7 === 'play' || (S.live.v && S.live.v !== liveShown))) { if (S.live.v !== liveShown) tab7 = 'play'; draw7(); }
+    if (S.step === 8) update8();
+    if (S.step === 9) update9();
+  }
+}
+function apply(st) {
+  if (st.now) clockOff = st.now - Date.now();
+  const changed = JSON.stringify({ ...st, now: 0 }) !== JSON.stringify({ ...S, now: 0 });
+  S = st;
+  if (changed) render();
+}
+let failures = 0;
+async function poll() {
+  try { apply(await BPS.get('state')); failures = 0; } catch (e) { failures++; }
+  let base = BPS.MOCK ? 1000 : ([4, 6, 8].includes(S.step) ? 5000 : 8000);
+  // While a finale round is counting down or running, this phone already knows the timing: stay quiet.
+  if (S.step === 8 && finaleOn()) base = Math.max(base, endsAt() - serverNow() + 2000);
+  const wait = Math.min(base * Math.pow(2, failures), 60000) + Math.random() * 2000;
+  setTimeout(poll, document.hidden ? wait * 2 : wait);
+}
+BPS.onMockChange(() => BPS.get('state').then(apply));
+render(); poll();
+</script>
+</body>
+</html>
