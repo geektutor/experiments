@@ -6,7 +6,7 @@
 <title>Adesola &amp; Abayomi · Engagement · 9 January 2027</title>
 <meta name="description" content="Two Families, One Beautiful Beginning. Join us for the engagement of Adesola &amp; Abayomi on Saturday, 9 January 2027 in Lagos. #ABloomingLove">
 <meta property="og:title" content="Adesola &amp; Abayomi · #ABloomingLove">
-<meta property="og:description" content="Two Families, One Beautiful Beginning. Saturday, 9 January 2027 · 12 Noon · Mutual Event Center, Lagos.">
+<meta property="og:description" content="Two Families, One Beautiful Beginning. Saturday, 9 January 2027 · 12 Noon · Mutal Events and Rental Services, Lagos.">
 <meta name="theme-color" content="#722626">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -253,7 +253,7 @@
   .choice label:has(input:checked){background:var(--burgundy);border-color:var(--burgundy);color:#fff}
   .choice input:focus-visible + span{outline:2px solid var(--gold);outline-offset:4px}
   .form-hint{font-size:.95rem;color:var(--muted);font-style:italic;text-align:center}
-  .contacts{display:grid;grid-template-columns:1fr;gap:1rem;margin-top:2.4rem}
+  .contacts{display:grid;grid-template-columns:1fr;gap:1rem;margin-top:1.4rem}
   .contact{text-align:center;padding:1.4rem 1rem;border-top:1px solid rgba(212,175,55,.5)}
   .contact b{font-family:var(--script);font-weight:400;font-size:2rem;color:var(--burgundy);display:block;line-height:1.2}
   .contact a{font-family:var(--caps);letter-spacing:.12em;font-size:.95rem;text-decoration:none}
@@ -396,7 +396,7 @@
     <li><a href="#dress">Dress Code</a></li>
     <li><a href="#gallery">Gallery</a></li>
     <li><a href="#gifts">Gifts</a></li>
-    <li><a href="#rsvp">RSVP</a></li>
+    <li><a href="#rsvp">Contact</a></li>
   </ul>
 </nav>
 
@@ -482,7 +482,7 @@
         <dl>
           <dt>Date</dt><dd>Saturday, 9 January 2027</dd>
           <dt>Time</dt><dd>12:00 Noon</dd>
-          <dt>Venue</dt><dd>Mutual Event Center</dd>
+          <dt>Venue</dt><dd>Mutal Events and Rental Services</dd>
         </dl>
       </article>
       <article class="card event reveal">
@@ -499,10 +499,10 @@
     </div>
 
     <div class="venue-box reveal">
-      <h3>Mutual Event Center</h3>
+      <h3>Mutal Events and Rental Services</h3>
       <address>117 Agbado Road, via Toyin, Ishaga, Iju, Agege, Lagos State, Nigeria</address>
       <div class="venue-actions">
-        <a class="btn" href="https://www.google.com/maps/search/?api=1&amp;query=Mutual+Event+Center%2C+117+Agbado+Road%2C+Ishaga%2C+Iju%2C+Agege%2C+Lagos" target="_blank" rel="noopener">
+        <a class="btn" href="https://maps.app.goo.gl/j1Ho1XyuSiUeDccj7" target="_blank" rel="noopener">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0119 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>
           Get Directions
         </a>
@@ -579,46 +579,11 @@
 <section id="rsvp">
   <div class="wrap narrow center">
     <div class="reveal">
-      <span class="eyebrow">Kindly respond</span>
-      <h2>RSVP</h2>
+      <span class="eyebrow">Enquiries</span>
+      <h2>Contact</h2>
       <div class="divider"><svg><use href="#flourish"/></svg></div>
-      <p>Please let us know if you'll be celebrating with us.</p>
+      <p>For enquiries, kindly reach out to:</p>
     </div>
-
-    <form id="rsvpForm" class="card reveal" novalidate>
-      <div>
-        <label for="name">Full name</label>
-        <input id="name" name="name" type="text" autocomplete="name" required placeholder="Your name">
-      </div>
-      <div>
-        <span class="sr-only" id="attendLbl">Will you attend?</span>
-        <div class="choice" role="radiogroup" aria-labelledby="attendLbl">
-          <label><input type="radio" name="attend" value="yes" checked><span>Joyfully accepts</span></label>
-          <label><input type="radio" name="attend" value="no"><span>Regretfully declines</span></label>
-        </div>
-      </div>
-      <div class="row">
-        <div>
-          <label for="guests">Number of guests</label>
-          <select id="guests" name="guests">
-            <option>1</option><option>2</option><option>3</option><option>4</option><option>5</option>
-          </select>
-        </div>
-        <div>
-          <label for="sendTo">Send RSVP to</label>
-          <select id="sendTo" name="sendTo">
-            <option value="2349012043410">Elizabeth</option>
-            <option value="2347011027073">Daniel</option>
-          </select>
-        </div>
-      </div>
-      <div>
-        <label for="msg">Message for the couple (optional)</label>
-        <textarea id="msg" name="msg" placeholder="Your wishes &amp; prayers"></textarea>
-      </div>
-      <button class="btn" type="submit">Send RSVP via WhatsApp</button>
-      <p class="form-hint">This opens WhatsApp with your RSVP ready to send.</p>
-    </form>
 
     <div class="contacts reveal">
       <div class="contact">
@@ -685,22 +650,6 @@
     } else fallback();
   });
 
-  // RSVP via WhatsApp
-  document.getElementById('rsvpForm').addEventListener('submit',function(e){
-    e.preventDefault();
-    var f=e.target, name=f.name.value.trim();
-    if(!name){f.name.focus();showToast('Please enter your name');return}
-    var yes=f.attend.value==='yes';
-    var lines=['RSVP – Adesola & Abayomi Engagement (9 Jan 2027)','Name: '+name,
-      'Attending: '+(yes?'Yes, joyfully':'No, regretfully')];
-    if(yes) lines.push('Number of guests: '+f.guests.value);
-    if(f.msg.value.trim()) lines.push('Message: '+f.msg.value.trim());
-    window.open('https://wa.me/'+f.sendTo.value+'?text='+encodeURIComponent(lines.join('\n')),'_blank','noopener');
-  });
-  document.querySelectorAll('input[name=attend]').forEach(function(r){
-    r.addEventListener('change',function(){document.getElementById('guests').disabled=(r.value==='no'&&r.checked)});
-  });
-
   // Add to calendar (.ics)
   document.getElementById('addCal').addEventListener('click',function(e){
     e.preventDefault();
@@ -708,7 +657,7 @@
       'UID:abloominglove-20270109@engagement','DTSTAMP:20261210T000000Z',
       'DTSTART:20270109T110000Z','DTEND:20270109T170000Z',
       'SUMMARY:Adesola & Abayomi – Engagement Ceremony',
-      'LOCATION:Mutual Event Center\\, 117 Agbado Road\\, via Toyin\\, Ishaga\\, Iju\\, Agege\\, Lagos',
+      'LOCATION:Mutal Events and Rental Services\\, 117 Agbado Road\\, via Toyin\\, Ishaga\\, Iju\\, Agege\\, Lagos',
       'DESCRIPTION:Engagement ceremony followed by reception. Colours: Olive Green\\, Burgundy & Gold. #ABloomingLove',
       'END:VEVENT','END:VCALENDAR'].join('\r\n');
     var a=document.createElement('a');
